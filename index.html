@@ -68,6 +68,8 @@ main{display:grid;gap:12px}
 <section class="card"><h2><label for="memo">메모</label></h2><textarea id="memo" data-k="memo" rows="2" maxlength="400" placeholder="견적서 맨 아래에 나와요"></textarea></section>
 <section class="card" style="padding-bottom:8px"><h2>보내는 쪽</h2><p class="hint">한 번 적으면 다음 견적서에도 들어가요.</p>
 <label class="f"><span>상호 · 이름</span><input id="mname" data-m="name" maxlength="30" placeholder="적기" autocomplete="off"></label><label class="f"><span>연락처</span><input id="mtel" data-m="tel" maxlength="30" inputmode="tel" placeholder="적기" autocomplete="off"></label></section>
+<section class="card" style="padding-bottom:8px"><h2>입금 계좌</h2><p class="hint">견적서 사진에 나와요. 눌러서 언제든 고치고, 비우면 사진에서 빠져요.</p>
+<label class="f"><span>은행</span><input id="mbank" data-m="bank" maxlength="20" placeholder="예: 국민은행" autocomplete="off"></label><label class="f"><span>계좌번호</span><input id="macct" data-m="acct" maxlength="30" inputmode="text" placeholder="적기" autocomplete="off"></label><label class="f"><span>예금주</span><input id="mhold" data-m="hold" maxlength="30" placeholder="적기" autocomplete="off"></label></section>
 </main>
 <style>
 #bar{position:fixed;inset:auto 0 0;padding:0 10px calc(10px + env(safe-area-inset-bottom,0px));z-index:5;pointer-events:none}
@@ -109,7 +111,7 @@ html[data-z="3"] #vat{grid-template-columns:minmax(0,1fr)}
 <dialog id="dlist" aria-labelledby="t2"><div class="dh"><h2 id="t2">견적 목록</h2><button type="button" data-close>닫기</button></div><input id="find" type="search" placeholder="받는 분, 현장, 품목으로 찾기" aria-label="견적 찾기"><div id="ql"></div></dialog>
 <script>
 {
-const VERSION='1.3.1',PATCHES=[{v:'1.3.1',n:['다운받기를 누르면 설치창이 바로 떠요','인터넷이 끊겨도 앱이 열려요']},{v:'1.3.0',n:['링크로 열면 앱으로 다운받을 수 있어요','견적을 백업하고 다시 불러올 수 있어요']},{v:'1.2.0',n:['글씨 크기를 보통, 크게, 아주 크게로 바꿀 수 있어요','견적서 사진 글씨도 같이 커져요']},{v:'1.1.0',n:['앱 화면을 깔끔하게 새로 디자인했어요','견적서 사진도 새 디자인으로 나와요']},{v:'1.0.0',n:['날짜, 품목, 금액과 인건비를 따로 넣을 수 있어요','견적서를 사진으로 저장할 수 있어요']}];
+const VERSION='1.4.0',PATCHES=[{v:'1.4.0',n:['입금받을 계좌를 적으면 견적서 사진에 나와요','계좌는 언제든 고칠 수 있어요']},{v:'1.3.1',n:['다운받기를 누르면 설치창이 바로 떠요','인터넷이 끊겨도 앱이 열려요']},{v:'1.3.0',n:['링크로 열면 앱으로 다운받을 수 있어요','견적을 백업하고 다시 불러올 수 있어요']},{v:'1.2.0',n:['글씨 크기를 보통, 크게, 아주 크게로 바꿀 수 있어요','견적서 사진 글씨도 같이 커져요']},{v:'1.1.0',n:['앱 화면을 깔끔하게 새로 디자인했어요','견적서 사진도 새 디자인으로 나와요']},{v:'1.0.0',n:['날짜, 품목, 금액과 인건비를 따로 넣을 수 있어요','견적서를 사진으로 저장할 수 있어요']}];
 const $=i=>document.getElementById(i),KEY='extraQuote.v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let Z=1;
@@ -163,7 +165,7 @@ const row=(r,i,k)=>k==='items'
 const rows=k=>{$(k).innerHTML=S.cur[k].map((r,i)=>row(r,i,k)).join('')};
 function sums(){const c=calc(S.cur);$('si').textContent=won(c.i);$('sl').textContent=won(c.l);$('sv').textContent=S.cur.vat==='add'?won(c.v):'';$('tot').textContent=won(c.t);
   $('vat').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.cur.vat))}
-function draw(){for(const k of['date','to','site','memo'])$(k).value=S.cur[k]||'';$('date').previousElementSibling.textContent=day(S.cur.date);$('mname').value=S.me.name||'';$('mtel').value=S.me.tel||'';rows('items');rows('labor');sums()}
+function draw(){for(const k of['date','to','site','memo'])$(k).value=S.cur[k]||'';$('date').previousElementSibling.textContent=day(S.cur.date);$('mname').value=S.me.name||'';$('mtel').value=S.me.tel||'';$('mbank').value=S.me.bank||'';$('macct').value=S.me.acct||'';$('mhold').value=S.me.hold||'';rows('items');rows('labor');sums()}
 function toast(m,u){undo=u||null;$('tm').textContent=m;$('tu').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?6000:3000)}
 $('tu').onclick=()=>{$('toast').hidden=true;undo?.();undo=null};
 
@@ -232,12 +234,15 @@ function paint(cv,H){
   if(q.vat==='add'){end('공급가액',won(c.i+c.l));end('부가세 10%',won(c.v));y+=14}
   y+=60;tx('총 합계',L,y,42,700,K2);tx(T,R,y,fit(T,52,800,W-L*2-200),800,O,'right');
   if(c.t>0){y+=46;const s='일금 '+hangul(c.t)+'원정';tx(s,R,y,fit(s,28,500,W-L*2),500,G2,'right')}
+  const ac=(S.me.acct||'').trim(),bk=(S.me.bank||'').trim(),ho=(S.me.hold||'').trim();
+  if(ac){const IW=W-L*2-72,h=ho?204:158;y+=54;x.fillStyle='#fff3ec';x.beginPath();x.roundRect?x.roundRect(L,y,W-L*2,h,20):x.rect(L,y,W-L*2,h);x.fill();
+    tx('입금 계좌',L+36,y+56,29,600,O);const s=[bk,ac].filter(Boolean).join('  ');tx(s,L+36,y+114,fit(s,44,700,IW),700,K2);if(ho){const n='예금주  '+ho;tx(n,L+36,y+164,fit(n,30,500,IW),500,'#3a3f49')}y+=h;if(q.memo.trim())y-=30}
   if(q.memo.trim()){const ls=wrap(q.memo.trim(),30,500,W-L*2-72);y+=54;const h=ls.length*46+52;x.fillStyle='#f3f4f6';x.beginPath();x.roundRect?x.roundRect(L,y,W-L*2,h,20):x.rect(L,y,W-L*2,h);x.fill();ls.forEach((l,i)=>tx(l,L+36,y+58+i*46,30,500,'#3a3f49'));y+=h}
   return y+70}
 const fname=x=>['추가견적서',S.cur.site.trim()||S.cur.to.trim(),S.cur.date].filter(Boolean).join('_').replace(/[\\/:*?"<>|#&\s]+/g,'_')+x;
 const filled=()=>{if(S.cur.items.some(iOn)||S.cur.labor.some(lOn))return true;toast('품목이나 인건비를 먼저 적어 주세요');return false};
 async function shot(){menu(false);if(!filled())return;$('shot').disabled=true;
-  try{const q=S.cur,s='추가견적서 총합계금액인건비품목'+JSON.stringify(q)+S.me.name+hangul(Math.max(0,calc(q).t));
+  try{const q=S.cur,s='추가견적서 총합계금액인건비품목'+JSON.stringify(q)+'입금계좌예금주'+S.me.name+(S.me.bank||'')+(S.me.hold||'')+hangul(Math.max(0,calc(q).t));
     await Promise.race([Promise.all([500,600,700,800].map(w=>document.fonts.load(w+' 30px Pretendard',s))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
     const cv=document.createElement('canvas');cv.width=cv.height=1;paint(cv,Math.ceil(paint(cv,0)));
     blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw Error('blob');$('img').src=cv.toDataURL('image/png');
@@ -266,7 +271,7 @@ $('bf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)ret
     for(const q of o.docs){if(!q||!/^q[a-z0-9]{4,40}$/.test(q.id)||!Array.isArray(q.items)||!Array.isArray(q.labor))continue;const h=S.docs[q.id];if(h&&!h.del&&h.at>=(+q.at||0))continue;
       const r=k=>q[k].filter(x=>x).map(x=>({d:/^\d{4}-\d\d-\d\d$/.test(x.d)?x.d:'',n:str(x.n,60),...(k==='items'?{a:str(x.a,20)}:{p:str(x.p,6),w:str(x.w,20)})}));
       const c={id:q.id,at:0,date:/^\d{4}-\d\d-\d\d$/.test(q.date)?q.date:'',to:str(q.to,30),site:str(q.site,50),items:r('items'),labor:r('labor'),vat:['add','inc'].includes(q.vat)?q.vat:'none',memo:str(q.memo,400)};touch(c);if(S.cur.id===c.id)S.cur=c;n++}
-    if(o.me&&!S.me.name&&!S.me.tel){S.me.name=str(o.me.name,30);S.me.tel=str(o.me.tel,30);if(S.me.name||S.me.tel)touch(S.me)}
+    if(o.me){let ch=0;for(const g of[['name','tel'],['bank','acct','hold']])if(!g.some(k=>S.me[k]))for(const k of g){S.me[k]=str(o.me[k],30);if(S.me[k])ch=1}if(ch)touch(S.me)}
     draw();toast(n?n+'개 견적을 불러왔어요. 견적 목록에서 보세요':'새로 불러올 견적이 없어요')
   }catch(x){toast('추가견적서 백업 파일이 아니에요')}};
 $('mcsv').onclick=()=>{menu(false);if(!filled())return;const q=S.cur,c=calc(q),f=v=>'"'+String(v).replace(/^(?=[=+@])/,"'").replace(/"/g,'""')+'"';
