@@ -3,6 +3,7 @@
 <title>추가견적서</title>
 <meta name="claude:search" content="추가견적서 작성 앱. 날짜, 품목, 금액을 넣고 인건비는 인원과 일당으로 따로 넣으면 합계가 계산되고, 완성된 견적서를 사진(PNG)으로 저장한다. 흰 카드와 검은 합계 막대로 된 깔끔한 모바일 화면이며 여러 견적을 목록으로 보관한다. 견적서 만들기, 공사 추가 견적, 인건비 계산, estimate maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>addEventListener("beforeinstallprompt",e=>{e.preventDefault();window.__ask=e})</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="추가견적서"><meta name="theme-color" content="#111317">
@@ -32,7 +33,7 @@ h1{font-size:1.875rem;font-weight:800;line-height:1.15;letter-spacing:-.035em}#s
 #menu{margin-top:10px;padding:6px 20px}#menu button{display:block;width:100%;background:none;border-radius:0;text-align:left;padding:12px 0}#menu button+button{border-top:1px solid var(--line)}#menu small{display:block;font-weight:500;font-size:0.875rem;color:var(--sub)}
 </style>
 <div id="patch" hidden><div class="w"><b>새로운 패치 있습니다</b><ul id="pl"></ul><button id="pok" type="button">확인</button></div></div>
-<style>#inst{background:var(--dock);color:#fff;padding-block:14px}#inst p{font-size:.9375rem;color:#c9cdd6;margin:2px 0 10px}#inst .b{display:flex;gap:8px;flex-wrap:wrap}#inst button{background:#ffffff1f}#inst #igo{background:var(--hot);flex:1;font-weight:700}#how ol{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:1.0625rem}#how .go{width:100%;margin-top:18px}#pshare{width:100%;min-height:52px;margin-bottom:8px}</style>
+<style>#inst{background:var(--dock);color:#fff;padding-block:14px}#inst p{font-size:.9375rem;color:#c9cdd6;margin:2px 0 10px}#inst .b{display:flex;gap:8px;flex-wrap:wrap}#inst button{background:#ffffff1f}#inst #igo{background:var(--hot);flex:1;font-weight:700}#how ol{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:1.0625rem}#how .go{width:100%;margin-top:18px}#how #rdy .go{margin:10px 0 18px}#rgo:disabled{opacity:.45}#alt{font-weight:700;margin-bottom:8px}#pshare{width:100%;min-height:52px;margin-bottom:8px}</style>
 <div id="inst" hidden><div class="w"><b>추가견적서 앱 다운받기</b><p>홈 화면에 아이콘이 생겨서 바로 열 수 있어요.</p><div class="b"><button id="igo" type="button">다운받기</button><button id="ino" type="button">나중에</button></div></div></div>
 <header class="w"><div class="top"><h1>추가견적서</h1><p id="st" role="status">불러오는 중</p></div>
 <div class="acts"><button id="new" type="button">새 견적</button><button id="list" type="button">견적 목록</button><button id="dl" type="button" aria-expanded="false">다운로드하기</button></div>
@@ -103,12 +104,12 @@ html[data-z="3"] #vat{grid-template-columns:minmax(0,1fr)}
 </style>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" type="button">되돌리기</button></div>
 <dialog id="dimg" aria-labelledby="t1"><div class="dh"><h2 id="t1">견적서 사진</h2><button type="button" data-close>닫기</button></div><img id="img" alt="완성된 추가견적서"><p id="pmsg" role="status"></p><button id="pshare" type="button" hidden>카톡 등으로 보내기</button><button class="go" id="save" type="button">사진 저장</button></dialog>
-<dialog id="how" aria-labelledby="t3"><div class="dh"><h2 id="t3">앱 다운받는 방법</h2><button type="button" data-close>닫기</button></div><ol id="hs"></ol><button class="go" id="hgo" type="button" hidden>다른 브라우저로 열기</button></dialog>
+<dialog id="how" aria-labelledby="t3"><div class="dh"><h2 id="t3">앱 다운받기</h2><button type="button" data-close>닫기</button></div><div id="rdy" hidden><p id="rt" role="status"></p><button class="go" id="rgo" type="button">지금 설치하기</button><p id="alt">계속 안 켜지면 이렇게 하세요</p></div><ol id="hs"></ol><button class="go" id="hgo" type="button" hidden>다른 브라우저로 열기</button></dialog>
 <input type="file" id="bf" accept=".json,application/json" hidden aria-label="백업 파일">
 <dialog id="dlist" aria-labelledby="t2"><div class="dh"><h2 id="t2">견적 목록</h2><button type="button" data-close>닫기</button></div><input id="find" type="search" placeholder="받는 분, 현장, 품목으로 찾기" aria-label="견적 찾기"><div id="ql"></div></dialog>
 <script>
 {
-const VERSION='1.3.0',PATCHES=[{v:'1.3.0',n:['링크로 열면 앱으로 다운받을 수 있어요','견적을 백업하고 다시 불러올 수 있어요']},{v:'1.2.0',n:['글씨 크기를 보통, 크게, 아주 크게로 바꿀 수 있어요','견적서 사진 글씨도 같이 커져요']},{v:'1.1.0',n:['앱 화면을 깔끔하게 새로 디자인했어요','견적서 사진도 새 디자인으로 나와요']},{v:'1.0.0',n:['날짜, 품목, 금액과 인건비를 따로 넣을 수 있어요','견적서를 사진으로 저장할 수 있어요']}];
+const VERSION='1.3.1',PATCHES=[{v:'1.3.1',n:['다운받기를 누르면 설치창이 바로 떠요','인터넷이 끊겨도 앱이 열려요']},{v:'1.3.0',n:['링크로 열면 앱으로 다운받을 수 있어요','견적을 백업하고 다시 불러올 수 있어요']},{v:'1.2.0',n:['글씨 크기를 보통, 크게, 아주 크게로 바꿀 수 있어요','견적서 사진 글씨도 같이 커져요']},{v:'1.1.0',n:['앱 화면을 깔끔하게 새로 디자인했어요','견적서 사진도 새 디자인으로 나와요']},{v:'1.0.0',n:['날짜, 품목, 금액과 인건비를 따로 넣을 수 있어요','견적서를 사진으로 저장할 수 있어요']}];
 const $=i=>document.getElementById(i),KEY='extraQuote.v1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let Z=1;
@@ -276,24 +277,31 @@ const patch=()=>{$('pl').innerHTML=PATCHES[0].n.map(t=>`<li>${esc(t)}</li>`).joi
 $('hist').onclick=()=>{menu(false);patch()};
 $('pok').onclick=()=>{$('patch').hidden=true;try{localStorage.setItem(KEY+'.ver',VERSION)}catch(e){}};
 /* 링크(깃허브)로 열었을 때: 앱 다운받기와 새 버전 확인 */
-let ask=null;const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let ask=window.__ask||null;const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function howto(){
   const s=INAPP?(IOS?['화면의 메뉴(⋯ 또는 공유)에서 "Safari로 열기"를 눌러요.','사파리에서 다시 "다운받기"를 눌러요.']:['화면의 메뉴(⋮)에서 "다른 브라우저로 열기"를 눌러요.','크롬에서 다시 "다운받기"를 눌러요.'])
    :IOS?['화면 아래나 위에 있는 공유 버튼(네모에 위쪽 화살표)을 눌러요. 안 보이면 ⋯ 안에 있어요.','목록을 내려 "홈 화면에 추가"를 눌러요.','오른쪽 위 "추가"를 누르면 끝이에요.']
    :/Android/.test(UA)?['브라우저 메뉴(크롬은 오른쪽 위 ⋮, 삼성 인터넷은 아래 ≡)를 눌러요.','"앱 설치" 또는 "홈 화면에 추가"를 눌러요.','"설치"나 "추가"를 누르면 끝이에요.']
    :['크롬이나 엣지에서 주소창 오른쪽의 설치 아이콘을 눌러요.','휴대폰에서 이 링크를 열면 홈 화면에 넣을 수 있어요.'];
-  $('hs').innerHTML=s.map(t=>`<li>${t}</li>`).join('');$('hgo').hidden=!KAKAO;if($('dimg').open)$('dimg').close();if(!$('how').open)$('how').showModal()}
+  $('hs').innerHTML=s.map(t=>`<li>${t}</li>`).join('');$('hgo').hidden=!KAKAO;$('rdy').hidden=IOS||INAPP;ready();if($('dimg').open)$('dimg').close();if(!$('how').open)$('how').showModal()}
 $('hgo').onclick=()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)};
-async function install(){menu(false);if(!ask){howto();return}const p=ask;ask=null;p.prompt();const r=await p.userChoice;if(r.outcome==='accepted')$('inst').hidden=true}
-$('igo').onclick=$('mapp').onclick=install;
+function ready(){$('rgo').disabled=!ask;$('rt').textContent=ask?'준비됐어요. 아래 버튼을 누르면 바로 설치돼요.':'설치를 준비하고 있어요. 30초쯤 걸릴 수 있고, 준비되면 버튼이 켜져요. 이미 설치했다면 홈 화면에서 열어 주세요.'}
+let waiting=false;
+async function install(){menu(false);if(waiting)return;
+  if(INAPP&&!IOS){const u=location.href.split('#')[0];if(KAKAO)location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);else location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';setTimeout(()=>{if(!document.hidden)howto()},1800);return}
+  if(!ask&&!IOS){waiting=true;$('igo').textContent='설치 준비 중';for(let i=0;i<30&&!ask;i++)await new Promise(r=>setTimeout(r,100));waiting=false;$('igo').textContent='다운받기'}
+  if(!ask){howto();return}
+  if($('how').open)$('how').close();const p=ask;ask=null;p.prompt();const r=await p.userChoice;if(r.outcome==='accepted')$('inst').hidden=true}
+$('igo').onclick=$('mapp').onclick=$('rgo').onclick=()=>install().catch(e=>{console.error(e);howto()});
 $('ino').onclick=()=>{$('inst').hidden=true;try{localStorage.setItem(KEY+'.later',Date.now()+3*864e5)}catch(e){}};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;ready()});
 addEventListener('appinstalled',()=>{$('inst').hidden=$('mapp').hidden=true;toast('다운받았어요. 홈 화면에서 열어 주세요')});
 async function check(){try{const t=await(await fetch(location.href.split('#')[0],{cache:'reload'})).text(),v=t.match(/VERSION='([\d.]+)'/)?.[1];
   if(v&&v!==VERSION){$('pl').innerHTML='<li>업데이트를 누르면 새 버전으로 바뀌어요. 견적은 그대로예요.</li>';$('pok').textContent='업데이트';$('pok').onclick=()=>location.reload();$('patch').hidden=false}}catch(e){}}
 if(WEB){
   if(!installed()){$('mapp').hidden=false;let l=0;try{l=+localStorage.getItem(KEY+'.later')||0}catch(e){}$('inst').hidden=Date.now()<l}
   if(/^http/.test(location.protocol)){setTimeout(check,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()})}
+  if(/^http/.test(location.protocol))navigator.serviceWorker?.register('sw.js').catch(()=>{});
   navigator.storage?.persist?.().catch(()=>{});
 }
 async function start(h){
